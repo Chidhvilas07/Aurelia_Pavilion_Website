@@ -295,8 +295,8 @@ public class MarriageHallServiceImpl implements MarriageHallService {
         String customerName = dto.getCustomerName() != null ? dto.getCustomerName().trim() : "";
         if (customerName.length() < 2 || customerName.length() > 100) {
             fieldErrors.put("customerName", "Customer name must be between 2 and 100 characters.");
-        } else if (customerName.startsWith(".")) {
-            fieldErrors.put("customerName", "Customer name cannot start with a dot (.).");
+        } else if (customerName.contains(".")) {
+            fieldErrors.put("customerName", "Customer name cannot contain dots (.).");
         } else if (customerName.chars().anyMatch(Character::isDigit)) {
             fieldErrors.put("customerName", "Customer name cannot contain numbers.");
         } else if (!isValidNameCharacters(customerName)) {
@@ -426,7 +426,7 @@ public class MarriageHallServiceImpl implements MarriageHallService {
 
     private boolean isValidNameCharacters(String name) {
         return name.codePoints().allMatch(cp ->
-                Character.isLetter(cp) || cp == ' ' || cp == '.' || cp == ',' || cp == '\'' || cp == '&' || cp == '-'
+                Character.isLetter(cp) || cp == ' ' || cp == ',' || cp == '\'' || cp == '&' || cp == '-'
         );
     }
 

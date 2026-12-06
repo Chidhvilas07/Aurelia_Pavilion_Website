@@ -11,7 +11,7 @@ public class HallBookingDTO {
 
     @NotBlank(message = "Customer name is required.")
     @Size(min = 2, max = 100, message = "Customer name must be between 2 and 100 characters.")
-    @Pattern(regexp = "^[^.\\d][^\\d]*$", message = "Customer name cannot start with '.' or contain numbers.")
+    @Pattern(regexp = "^[^.\\d]+$", message = "Customer name cannot contain dots (.) or numbers.")
     private String customerName;
 
     @NotBlank(message = "10-digit mobile number is required.")

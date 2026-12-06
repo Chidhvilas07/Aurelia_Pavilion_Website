@@ -81,11 +81,11 @@ export function validateBookingClient(
     errors.customerName = 'Customer name is required.';
   } else if (name.length < 2 || name.length > 100) {
     errors.customerName = 'Name must be between 2 and 100 characters.';
-  } else if (name.startsWith('.')) {
-    errors.customerName = 'Customer name cannot start with a dot (.).';
+  } else if (name.includes('.')) {
+    errors.customerName = 'Customer name cannot contain dots (.).';
   } else if (/\d/.test(name)) {
     errors.customerName = 'Customer name cannot contain numbers.';
-  } else if (!/^[\p{L} .,'&-]+$/u.test(name)) {
+  } else if (!/^[\p{L} ,'&-]+$/u.test(name)) {
     errors.customerName = 'Contains unsupported special characters.';
   }
 

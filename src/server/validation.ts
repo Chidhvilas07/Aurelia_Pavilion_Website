@@ -93,11 +93,11 @@ export function validateBookingPayload(
     fieldErrors.customerName = 'Customer name is required.';
   } else if (customerName.length < 2 || customerName.length > 100) {
     fieldErrors.customerName = 'Customer name must be between 2 and 100 characters.';
-  } else if (customerName.startsWith('.')) {
-    fieldErrors.customerName = 'Customer name cannot start with a dot (.).';
+  } else if (customerName.includes('.')) {
+    fieldErrors.customerName = 'Customer name cannot contain dots (.).';
   } else if (/\d/.test(customerName)) {
     fieldErrors.customerName = 'Customer name cannot contain numbers.';
-  } else if (!/^[\p{L} .,'&-]+$/u.test(customerName)) {
+  } else if (!/^[\p{L} ,'&-]+$/u.test(customerName)) {
     fieldErrors.customerName = 'Customer name contains invalid characters.';
   }
 

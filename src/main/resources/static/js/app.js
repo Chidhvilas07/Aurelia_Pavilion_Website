@@ -745,11 +745,11 @@
       errors.customerName = 'Customer name is required.';
     } else if (customerName.length < 2 || customerName.length > 100) {
       errors.customerName = 'Customer name must be between 2 and 100 characters.';
-    } else if (customerName.startsWith('.')) {
-      errors.customerName = 'Customer name cannot start with a dot (.).';
+    } else if (customerName.includes('.')) {
+      errors.customerName = 'Customer name cannot contain dots (.).';
     } else if (/\d/.test(customerName)) {
       errors.customerName = 'Customer name cannot contain numbers.';
-    } else if (!/^[\p{L} .,'&-]+$/u.test(customerName)) {
+    } else if (!/^[\p{L} ,'&-]+$/u.test(customerName)) {
       errors.customerName = 'Customer name contains invalid characters.';
     }
 
@@ -1166,13 +1166,13 @@
     document.getElementById('fCustomerName').addEventListener('input', (e) => {
       const val = e.target.value.trim();
       const errEl = document.getElementById('errCustomerName');
-      if (val.startsWith('.')) {
+      if (val.includes('.')) {
         e.target.classList.add('is-invalid');
-        errEl.textContent = 'Customer name cannot start with a dot (.).';
+        errEl.textContent = 'Customer name cannot contain dots (.).';
       } else if (/\d/.test(val)) {
         e.target.classList.add('is-invalid');
         errEl.textContent = 'Customer name cannot contain numbers.';
-      } else if (val && !/^[\p{L} .,'&-]+$/u.test(val)) {
+      } else if (val && !/^[\p{L} ,'&-]+$/u.test(val)) {
         e.target.classList.add('is-invalid');
         errEl.textContent = 'Customer name contains invalid characters.';
       } else {
