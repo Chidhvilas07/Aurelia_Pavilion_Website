@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aurelia Pavilions — Marriage Hall Booking Management</title>
+    <meta
+      name="description"
+      content="Heritage banquet venues, live date conflict checking, package estimation, and full-stack marriage hall reservation management."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <!-- Strict 3-Zone Top Bar -->
+    <header class="aurelia-navbar sticky-top no-print">
+      <div class="container-xl px-4">
+        <div class="d-flex align-items-center justify-content-between py-3 gap-4">
+          <a
+            href="#top"
+            class="font-display fs-5 fw-semibold text-decoration-none text-dark text-nowrap"
+          >
+            Aurelia Pavilions
+          </a>
+
+          <nav class="d-none d-md-flex align-items-center gap-4">
+            <a href="#venues" class="aurelia-nav-link">Venues</a>
+            <a href="#availability" class="aurelia-nav-link">Availability</a>
+            <a href="#bookings" class="aurelia-nav-link">Bookings</a>
+            <a href="#reports" class="aurelia-nav-link">Reports</a>
+          </nav>
+
+          <button
+            type="button"
+            id="btnHeaderReserve"
+            class="btn btn-aurelia btn-sm px-3 py-2"
+          >
+            Reserve a Hall
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live Alert Toast Container -->
+    <div
+      id="toastContainer"
+      class="position-fixed bottom-0 end-0 p-3 no-print"
+      style="z-index: 1080; max-width: 420px"
+    ></div>
+
+    <main id="top" class="no-print">
+      <!-- Hero Split + Instant Availability Strip -->
+      <section class="bg-white border-bottom" style="border-color: var(--border-hairline) !important">
+        <div class="container-xl px-4 py-5">
+          <div class="row g-4 g-lg-5 align-items-stretch">
+            <div class="col-lg-5 d-flex flex-column justify-content-center">
+              <p
+                class="text-uppercase fw-semibold mb-2"
+                style="font-size: 0.75rem; letter-spacing: 0.08em; color: #14532d"
+              >
+                Bengaluru &amp; Mysuru Heritage Estates
+              </p>
+              <h1
+                class="font-display fw-semibold mb-3"
+                style="font-size: clamp(2.25rem, 3.6vw, 3.25rem); line-height: 1.08"
+              >
+                Architectural marriage halls with zero-conflict booking
+              </h1>
+              <p class="text-secondary mb-4" style="line-height: 1.65">
+                Browse four private banquet pavilions, verify live date and slot availability,
+                calculate catering and mandap packages with GST, and manage every client
+                reservation in one ledger.
+              </p>
+              <div class="d-flex flex-wrap gap-3 mb-4">
+                <button type="button" id="btnHeroReserve" class="btn btn-aurelia px-4 py-2">
+                  Book a Pavilion <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+                <a href="#bookings" class="btn btn-aurelia-outline px-4 py-2">
+                  Open Booking Ledger
+                </a>
+              </div>
+              <div
+                class="pt-3 border-top d-flex flex-wrap gap-3 text-secondary"
+                style="font-size: 0.75rem; border-color: #f0ede6 !important"
+              >
+                <span>4 Curated Venues</span>
+                <span aria-hidden="true">·</span>
+                <span class="tabular-nums">180 – 850 Guest Capacity</span>
+                <span aria-hidden="true">·</span>
+                <span>Live Double-Booking Guard</span>
+              </div>
+            </div>
+
+            <div class="col-lg-7">
+              <div class="hero-img-wrap h-100">
+                <img
+                  src="/images/hero_grand_pavilion_1796103473345.jpg"
+                  alt="Grand marriage hall pavilion illuminated at twilight"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Availability Checker -->
+          <form id="quickCheckForm" class="mt-4 p-4 rounded-3 border" style="background: var(--bg-canvas); border-color: var(--border-hairline) !important">
+            <div class="row g-3 align-items-end">
+              <div class="col-md-4">
+                <label for="quickHallSelect" class="form-label small fw-medium mb-1">
+                  Select Pavilion
+                </label>
+                <select id="quickHallSelect" class="form-select"></select>
+              </div>
+              <div class="col-md-3">
+                <label for="quickDateInput" class="form-label small fw-medium mb-1">
+                  Target Event Date
+                </label>
+                <input
+                  type="date"
+                  id="quickDateInput"
+                  class="form-control font-mono-tabular"
+                  required
+                />
+              </div>
+              <div class="col-md-3">
+                <label for="quickSlotSelect" class="form-label small fw-medium mb-1">
+                  Session Slot
+                </label>
+                <select id="quickSlotSelect" class="form-select">
+                  <option value="FULL_DAY">Full Day (08:00 – 23:30)</option>
+                  <option value="MORNING">Morning Muhurtham (06:00 – 14:30)</option>
+                  <option value="EVENING">Evening Reception (16:00 – 23:30)</option>
+                </select>
+              </div>
+              <div class="col-md-2 d-grid">
+                <button type="submit" id="btnQuickCheck" class="btn btn-dark py-2 text-nowrap">
+                  <i class="bi bi-calendar-check me-1"></i> Check Date
+                </button>
+              </div>
+            </div>
+            <div id="quickCheckFeedback" class="d-none mt-3 pt-3 border-top"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Curated Venues Collection -->
+      <section id="venues" class="py-5 border-bottom" style="border-color: var(--border-hairline) !important">
+        <div class="container-xl px-4 py-3">
+          <div class="row align-items-end g-3 mb-4">
+            <div class="col-lg-7">
+              <p
+                class="text-uppercase fw-semibold mb-1"
+                style="font-size: 0.75rem; letter-spacing: 0.08em; color: #14532d"
+              >
+                Curated Pavilions
+              </p>
+              <h2 class="font-display fs-1 fw-semibold mb-0">
+                Four architectural spaces built for multi-day celebrations
+              </h2>
+            </div>
+            <div class="col-lg-5">
+              <p class="text-secondary small mb-0">
+                Every pavilion enforces exclusive slot locking, dedicated bridal suites, and
+                transparent base tariff schedules with optional in-house culinary service.
+              </p>
+            </div>
+          </div>
+
+          <div id="venuesGrid" class="row g-4"></div>
+        </div>
+      </section>
+
+      <!-- Interactive Availability Matrix -->
+      <section
+        id="availability"
+        class="py-5 bg-white border-bottom"
+        style="border-color: var(--border-hairline) !important"
+      >
+        <div class="container-xl px-4 py-3">
+          <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-between gap-3 mb-4">
+            <div>
+              <p
+                class="text-uppercase fw-semibold mb-1"
+                style="font-size: 0.75rem; letter-spacing: 0.08em; color: #14532d"
+              >
+                Live Venue Schedule
+              </p>
+              <h2 class="font-display fs-1 fw-semibold mb-1">Monthly Availability Matrix</h2>
+              <p class="text-secondary small mb-0">
+                Inspect confirmed and pending reservations across pavilions. Click any future open
+                date to reserve that venue directly.
+              </p>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <select
+                id="calendarHallFilter"
+                aria-label="Filter calendar by hall"
+                class="form-select form-select-sm"
+                style="width: auto; min-width: 220px"
+              >
+                <option value="ALL">All Pavilions</option>
+              </select>
+
+              <div class="btn-group btn-group-sm" role="group" aria-label="Month navigation">
+                <button type="button" id="btnPrevMonth" class="btn btn-aurelia-outline">
+                  <i class="bi bi-chevron-left"></i>
+                </button>
+                <span
+                  id="calendarMonthLabel"
+                  class="btn btn-aurelia-outline disabled text-dark fw-semibold"
+                  style="min-width: 150px; opacity: 1"
+                ></span>
+                <button type="button" id="btnNextMonth" class="btn btn-aurelia-outline">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-3 small text-secondary mb-3" style="font-size: 0.75rem">
+            <span>Confirmed: Locked slot</span>
+            <span aria-hidden="true">·</span>
+            <span>Pending: Awaiting deposit</span>
+            <span aria-hidden="true">·</span>
+            <span>Open future date: Click Book</span>
+          </div>
+
+          <div class="surface-card overflow-hidden">
+            <div class="calendar-grid border-bottom" style="background: var(--bg-muted); border-color: var(--border-hairline) !important">
+              <div class="py-2 text-center small fw-semibold text-secondary">Sun</div>
+              <div class="py-2 text-center small fw-semibold text-secondary">Mon</div>
+              <div class="py-2 text-center small fw-semibold text-secondary">Tue</div>
+              <div class="py-2 text-center small fw-semibold text-secondary">Wed</div>
+              <div class="py-2 text-center small fw-semibold text-secondary">Thu</div>
+              <div class="py-2 text-center small fw-semibold text-secondary">Fri</div>
+              <div class="py-2 text-center small fw-semibold text-secondary">Sat</div>
+            </div>
+            <div id="calendarGridBody" class="calendar-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reservations & Reports Workspace -->
+      <section id="bookings" class="py-5">
+        <div class="container-xl px-4 py-3">
+          <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-between gap-3 mb-4">
+            <div>
+              <p
+                class="text-uppercase fw-semibold mb-1"
+                style="font-size: 0.75rem; letter-spacing: 0.08em; color: #14532d"
+              >
+                Operations &amp; Audit Ledger
+              </p>
+              <h2 class="font-display fs-1 fw-semibold mb-1">
+                Reservations &amp; Report Console
+              </h2>
+              <p class="text-secondary small mb-0">
+                Manage pavilion bookings via Spring Boot REST APIs, run SQL report queries,
+                issue printable GST invoices, and record payments.
+              </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <button
+                type="button"
+                id="btnOpenApiSpec"
+                class="btn btn-aurelia-outline btn-sm px-3 py-2"
+              >
+                <i class="bi bi-code-slash me-1"></i> REST API Spec
+              </button>
+              <button
+                type="button"
+                id="btnExportCsv"
+                class="btn btn-aurelia-outline btn-sm px-3 py-2"
+              >
+                <i class="bi bi-download me-1"></i> Export CSV
+              </button>
+              <button
+                type="button"
+                id="btnNewReservation"
+                class="btn btn-aurelia btn-sm px-3 py-2"
+              >
+                <i class="bi bi-plus-lg me-1"></i> New Reservation
+              </button>
+            </div>
+          </div>
+
+          <!-- 4-Column KPI Strip -->
+          <div class="surface-card mb-4 overflow-hidden">
+            <div class="row g-0">
+              <div class="col-6 col-lg-3 p-4 border-bottom border-end" style="border-color: var(--border-hairline) !important">
+                <div class="small text-secondary mb-1">Total Bookings</div>
+                <div id="kpiTotalBookings" class="font-mono-tabular fs-4 fw-semibold">0</div>
+                <div id="kpiStatusSplit" class="small text-secondary tabular-nums mt-1">
+                  0 Confirmed · 0 Pending
+                </div>
+              </div>
+              <div class="col-6 col-lg-3 p-4 border-bottom border-end" style="border-color: var(--border-hairline) !important">
+                <div class="small text-secondary mb-1">Confirmed Billing</div>
+                <div id="kpiConfirmedRev" class="font-mono-tabular fs-4 fw-semibold">₹0</div>
+                <div class="small text-secondary mt-1">Incl. catering, decor &amp; 18% GST</div>
+              </div>
+              <div class="col-6 col-lg-3 p-4 border-bottom border-end" style="border-color: var(--border-hairline) !important">
+                <div class="small text-secondary mb-1">Upcoming (Next 30 Days)</div>
+                <div id="kpiUpcoming" class="font-mono-tabular fs-4 fw-semibold">0</div>
+                <div id="kpiAvgCapacity" class="small text-secondary tabular-nums mt-1">
+                  Avg capacity 0 guests
+                </div>
+              </div>
+              <div class="col-6 col-lg-3 p-4 border-bottom" style="border-color: var(--border-hairline) !important">
+                <div class="small text-secondary mb-1">Pending Receivables</div>
+                <div
+                  id="kpiPendingReceivables"
+                  class="font-mono-tabular fs-4 fw-semibold"
+                  style="color: #b45309"
+                >
+                  ₹0
+                </div>
+                <div id="kpiAdvances" class="small text-secondary tabular-nums mt-1">
+                  Advances: ₹0
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Report Query Triggers (#reports) -->
+          <div id="reports" class="surface-card p-4 mb-4">
+            <div
+              class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 pb-3 mb-3 border-bottom"
+              style="border-color: #f0ede6 !important"
+            >
+              <div>
+                <h3 class="font-display fs-5 fw-semibold mb-0">Report Query Triggers</h3>
+                <p class="small text-secondary mb-0">
+                  Execute live backend report filters using URLSearchParams against
+                  /api/v1/hall-bookings/reports/*
+                </p>
+              </div>
+              <div id="activeReportControls" class="d-none align-items-center gap-2">
+                <span id="activeReportLabel" class="small fw-medium" style="color: #14532d"></span>
+                <button type="button" id="btnResetReport" class="btn btn-sm btn-aurelia-outline">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i> Show All
+                </button>
+              </div>
+            </div>
+
+            <div id="reportErrorAlert" class="alert alert-danger py-2 px-3 small d-none mb-3"></div>
+
+            <div class="row g-3">
+              <div class="col-lg-4">
+                <form id="reportDatesForm">
+                  <div class="small fw-semibold mb-2">01. Event Date Range</div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-6">
+                      <input
+                        type="date"
+                        id="reportStartDate"
+                        aria-label="Report start date"
+                        class="form-control form-control-sm font-mono-tabular"
+                      />
+                    </div>
+                    <div class="col-6">
+                      <input
+                        type="date"
+                        id="reportEndDate"
+                        aria-label="Report end date"
+                        class="form-control form-control-sm font-mono-tabular"
+                      />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-sm btn-aurelia-outline w-100">
+                    Run Date Range Report
+                  </button>
+                </form>
+              </div>
+
+              <div class="col-lg-4">
+                <form id="reportCapacityForm">
+                  <div class="small fw-semibold mb-2">02. Minimum Capacity</div>
+                  <input
+                    type="number"
+                    id="reportMinCapacity"
+                    min="1"
+                    value="300"
+                    aria-label="Minimum hall capacity"
+                    class="form-control form-control-sm font-mono-tabular mb-2"
+                  />
+                  <button type="submit" class="btn btn-sm btn-aurelia-outline w-100">
+                    Filter by Min Capacity
+                  </button>
+                </form>
+              </div>
+
+              <div class="col-lg-4">
+                <form id="reportStatusForm">
+                  <div class="small fw-semibold mb-2">03. Booking Status</div>
+                  <select
+                    id="reportStatusSelect"
+                    aria-label="Report booking status"
+                    class="form-select form-select-sm mb-2"
+                  >
+                    <option value="CONFIRMED">CONFIRMED</option>
+                    <option value="PENDING">PENDING</option>
+                    <option value="CANCELLED">CANCELLED</option>
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-aurelia-outline w-100">
+                    Run Status Report
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <div
+              id="reportQueryTrace"
+              class="d-none mt-3 pt-3 border-top small text-secondary justify-content-between"
+              style="border-color: #f0ede6 !important"
+            >
+              <span>
+                Query executed:
+                <code id="reportEndpointText" class="font-mono-tabular px-2 py-1 rounded bg-light text-dark"></code>
+              </span>
+              <span id="reportCountText" class="tabular-nums"></span>
+            </div>
+          </div>
+
+          <!-- Search + Filter Tabs + Bookings Table -->
+          <div class="surface-card overflow-hidden">
+            <div
+              class="p-3 p-lg-4 border-bottom d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3"
+              style="border-color: var(--border-hairline) !important"
+            >
+              <div class="segmented-group" role="tablist" aria-label="Status filter tabs">
+                <button type="button" class="segmented-btn active" data-status-tab="ALL">
+                  All Bookings
+                </button>
+                <button type="button" class="segmented-btn" data-status-tab="CONFIRMED">
+                  CONFIRMED
+                </button>
+                <button type="button" class="segmented-btn" data-status-tab="PENDING">
+                  PENDING
+                </button>
+                <button type="button" class="segmented-btn" data-status-tab="CANCELLED">
+                  CANCELLED
+                </button>
+              </div>
+
+              <div class="input-group input-group-sm" style="max-width: 320px">
+                <span class="input-group-text bg-white">
+                  <i class="bi bi-search text-secondary"></i>
+                </span>
+                <input
+                  type="search"
+                  id="tableSearchInput"
+                  class="form-control"
+                  placeholder="Search customer, ref, hall, ID..."
+                  aria-label="Search bookings"
+                />
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 ledger-table">
+                <thead>
+                  <tr>
+                    <th class="ps-4 py-3">ID / Ref</th>
+                    <th class="py-3">Customer</th>
+                    <th class="py-3">Pavilion &amp; Event</th>
+                    <th class="py-3">Event Date &amp; Slot</th>
+                    <th class="py-3 text-end">Capacity</th>
+                    <th class="py-3 text-end">Hall Rent</th>
+                    <th class="py-3 text-end">Total / Balance</th>
+                    <th class="py-3">Status</th>
+                    <th class="pe-4 py-3 text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="bookingsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-top py-4 no-print" style="border-color: var(--border-hairline) !important">
+      <div class="container-xl px-4">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 small text-secondary">
+          <div>
+            <span class="font-display fs-6 fw-semibold text-dark">Aurelia Pavilions</span>
+            <p class="mb-0 mt-1">
+              Marriage Hall Booking Management · HTML5, Bootstrap 5, Vanilla JS &amp; Spring Boot
+              REST API
+            </p>
+          </div>
+          <div class="d-flex flex-wrap gap-4 align-items-center">
+            <a href="#venues" class="text-decoration-none text-secondary">Venues</a>
+            <a href="#availability" class="text-decoration-none text-secondary">Schedule</a>
+            <a href="#bookings" class="text-decoration-none text-secondary">Ledger</a>
+            <button
+              type="button"
+              id="btnFooterApiSpec"
+              class="btn btn-link p-0 text-decoration-none text-secondary small"
+            >
+              REST API Reference
+            </button>
+            <a
+              href="/api/v1/project-zip"
+              download="aurelia-pavilions-spring-boot.zip"
+              class="fw-semibold text-decoration-none"
+              style="color: #14532d"
+            >
+              Download Spring Boot ZIP
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Create / Edit Reservation Modal -->
+    <div class="modal fade no-print" id="bookingModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <form id="bookingForm" novalidate class="modal-content" style="background: var(--bg-canvas); border-color: var(--border-hairline)">
+          <div class="modal-header bg-white">
+            <div>
+              <h2 class="modal-title font-display fs-4 fw-semibold" id="bookingModalTitle">
+                New Pavilion Reservation
+              </h2>
+              <p class="small text-secondary mb-0">
+                All fields are validated on both client and server with automatic conflict locking.
+              </p>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+              <div id="bookingFormError" class="alert alert-danger py-2 px-3 small d-none"></div>
+              <div id="bookingConflictBanner" class="alert py-2 px-3 small d-none"></div>
+
+              <div class="row g-4">
+                <div class="col-lg-8">
+                  <div class="surface-card p-4 mb-3">
+                    <h3 class="fs-6 fw-semibold mb-3">Client &amp; Event Details</h3>
+                    <div class="row g-3">
+                      <div class="col-12">
+                        <label for="fCustomerName" class="form-label small fw-medium">
+                          Customer / Host Name *
+                        </label>
+                        <input
+                          type="text"
+                          id="fCustomerName"
+                          class="form-control"
+                          placeholder="e.g., Aarav &amp; Meera Deshmukh"
+                          maxlength="100"
+                          required
+                        />
+                        <div class="invalid-feedback" id="errCustomerName"></div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="fCustomerPhone" class="form-label small fw-medium">
+                          10-Digit Mobile Number *
+                        </label>
+                        <input
+                          type="tel"
+                          id="fCustomerPhone"
+                          class="form-control font-mono-tabular"
+                          placeholder="9845022190"
+                          inputmode="numeric"
+                          maxlength="10"
+                          pattern="[0-9]{10}"
+                          required
+                        />
+                        <div class="invalid-feedback" id="errCustomerPhone"></div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="fCustomerEmail" class="form-label small fw-medium">
+                          Email Address *
+                        </label>
+                        <input type="email" id="fCustomerEmail" class="form-control" placeholder="client@example.com" required />
+                        <div class="invalid-feedback" id="errCustomerEmail"></div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="fEventType" class="form-label small fw-medium">Event Type</label>
+                        <select id="fEventType" class="form-select">
+                          <option value="Wedding">Wedding</option>
+                          <option value="Reception">Reception</option>
+                          <option value="Engagement">Engagement</option>
+                          <option value="Sangeet">Sangeet</option>
+                          <option value="Anniversary">Anniversary</option>
+                          <option value="Corporate Gala">Corporate Gala</option>
+                        </select>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="fBookingStatus" class="form-label small fw-medium">
+                          Booking Status *
+                        </label>
+                        <select id="fBookingStatus" class="form-select">
+                          <option value="CONFIRMED">CONFIRMED</option>
+                          <option value="PENDING">PENDING</option>
+                          <option value="CANCELLED">CANCELLED</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="surface-card p-4 mb-3">
+                    <h3 class="fs-6 fw-semibold mb-3">Venue, Schedule &amp; Capacity</h3>
+                    <div class="row g-3">
+                      <div class="col-12">
+                        <label for="fHallName" class="form-label small fw-medium">
+                          Marriage Hall / Pavilion *
+                        </label>
+                        <select id="fHallName" class="form-select"></select>
+                        <div class="invalid-feedback" id="errHallName"></div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="fEventDate" class="form-label small fw-medium">
+                          Event Date (Future Date) *
+                        </label>
+                        <input type="date" id="fEventDate" class="form-control font-mono-tabular" required />
+                        <div class="invalid-feedback" id="errEventDate"></div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="fTimeSlot" class="form-label small fw-medium">Time Slot *</label>
+                        <select id="fTimeSlot" class="form-select">
+                          <option value="FULL_DAY">Full Day (08:00 – 23:30)</option>
+                          <option value="MORNING">Morning Muhurtham (06:00 – 14:30)</option>
+                          <option value="EVENING">Evening Reception (16:00 – 23:30)</option>
+                        </select>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="fHallCapacity" class="form-label small fw-medium">
+                          Hall Capacity (&gt; 50) *
+                        </label>
+                        <input type="number" id="fHallCapacity" min="51" max="5000" class="form-control font-mono-tabular" required />
+                        <div class="invalid-feedback" id="errHallCapacity"></div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="fExpectedGuests" class="form-label small fw-medium">
+                          Expected Guests *
+                        </label>
+                        <input type="number" id="fExpectedGuests" min="20" class="form-control font-mono-tabular" required />
+                        <div class="invalid-feedback" id="errExpectedGuests"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="surface-card p-4">
+                    <h3 class="fs-6 fw-semibold mb-3">Tariff, Catering &amp; Decor Packages</h3>
+                    <div class="row g-3">
+                      <div class="col-sm-6">
+                        <label for="fRentAmount" class="form-label small fw-medium">
+                          Hall Rent Amount (₹, &gt; 0) *
+                        </label>
+                        <input type="number" id="fRentAmount" min="1" step="100" class="form-control font-mono-tabular" required />
+                        <div class="invalid-feedback" id="errRentAmount"></div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="fAdvancePaid" class="form-label small fw-medium">
+                          Advance Paid (₹)
+                        </label>
+                        <input type="number" id="fAdvancePaid" min="0" step="500" class="form-control font-mono-tabular" />
+                        <div class="invalid-feedback" id="errAdvancePaid"></div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="fCateringPackage" class="form-label small fw-medium">
+                          Catering Tier
+                        </label>
+                        <select id="fCateringPackage" class="form-select">
+                          <option value="NONE">Venue Only (No Catering)</option>
+                          <option value="ROYAL_VEG">Royal Vegetarian Feast (₹950/guest)</option>
+                          <option value="GRAND_FEAST">Grand Heritage Banquet (₹1,450/guest)</option>
+                          <option value="BESPOKE_BANQUET">Bespoke Culinary Atelier (₹2,100/guest)</option>
+                        </select>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="fDecorTier" class="form-label small fw-medium">
+                          Decor Tier
+                        </label>
+                        <select id="fDecorTier" class="form-select">
+                          <option value="CLASSIC">Classic Floral &amp; Drapes (₹25,000)</option>
+                          <option value="HERITAGE_MANDAP">Heritage Mandap Pavilion (₹65,000)</option>
+                          <option value="BESPOKE_ROYAL">Bespoke Royal Botanical (₹1,35,000)</option>
+                        </select>
+                      </div>
+                      <div class="col-12">
+                        <label for="fSpecialRequests" class="form-label small fw-medium">
+                          Special Requests / Ritual Notes
+                        </label>
+                        <textarea
+                          id="fSpecialRequests"
+                          rows="2"
+                          class="form-control"
+                          placeholder="Stage dimensions, Jain kitchen counters, valet instructions..."
+                        ></textarea>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Live Tariff Summary -->
+                <div class="col-lg-4">
+                  <div class="surface-card p-4">
+                    <h3 class="font-display fs-5 fw-semibold mb-1">Tariff Summary</h3>
+                    <p class="small text-secondary mb-3">
+                      Live estimate including 18% GST hospitality tax
+                    </p>
+                    <div class="border-top pt-3 small">
+                      <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">Base Hall Rent</span>
+                        <span id="sumRent" class="font-mono-tabular">₹0</span>
+                      </div>
+                      <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary" id="sumGuestsLabel">Catering</span>
+                        <span id="sumCatering" class="font-mono-tabular">₹0</span>
+                      </div>
+                      <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">Decor Package</span>
+                        <span id="sumDecor" class="font-mono-tabular">₹0</span>
+                      </div>
+                      <div class="d-flex justify-content-between pt-2 border-top mb-2">
+                        <span class="text-secondary">Taxable Subtotal</span>
+                        <span id="sumSubtotal" class="font-mono-tabular">₹0</span>
+                      </div>
+                      <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">GST (18%)</span>
+                        <span id="sumGst" class="font-mono-tabular">₹0</span>
+                      </div>
+                      <div class="d-flex justify-content-between pt-2 border-top fw-semibold fs-6 mb-2">
+                        <span>Total Payable</span>
+                        <span id="sumTotal" class="font-mono-tabular">₹0</span>
+                      </div>
+                      <div class="d-flex justify-content-between mb-2" style="color: #15803d">
+                        <span>Advance Received</span>
+                        <span id="sumAdvance" class="font-mono-tabular">− ₹0</span>
+                      </div>
+                      <div class="d-flex justify-content-between pt-2 border-top fw-semibold">
+                        <span>Balance Due</span>
+                        <span id="sumBalance" class="font-mono-tabular" style="color: #b45309">₹0</span>
+                      </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                      <button type="submit" id="btnSubmitBooking" class="btn btn-aurelia py-2">
+                        Confirm Reservation
+                      </button>
+                      <button type="button" class="btn btn-aurelia-outline py-2" data-bs-dismiss="modal">
+                        Cancel
+                      </button>
+                    </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal fade no-print" id="paymentModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <form id="paymentForm" class="modal-content">
+          <div class="modal-header">
+            <div>
+              <h2 class="modal-title font-display fs-5 fw-semibold">Record Payment</h2>
+              <p id="paymentModalSubtitle" class="small text-secondary mb-0"></p>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body space-y-3">
+              <div class="p-3 rounded-3 border mb-3 small" style="background: var(--bg-canvas)">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-secondary">Total Invoice</span>
+                  <span id="payTotalText" class="font-mono-tabular fw-medium"></span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-secondary">Advance Received</span>
+                  <span id="payAdvanceText" class="font-mono-tabular" style="color: #15803d"></span>
+                </div>
+                <div class="d-flex justify-content-between pt-2 border-top fw-semibold">
+                  <span>Remaining Balance</span>
+                  <span id="payBalanceText" class="font-mono-tabular" style="color: #b45309"></span>
+                </div>
+              </div>
+              <div id="paymentError" class="alert alert-danger py-2 px-3 small d-none"></div>
+              <div>
+                <label for="paymentAmountInput" class="form-label small fw-medium">
+                  Payment Amount (₹)
+                </label>
+                <input
+                  type="number"
+                  id="paymentAmountInput"
+                  min="1"
+                  step="100"
+                  class="form-control font-mono-tabular"
+                  required
+                />
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-aurelia-outline" data-bs-dismiss="modal">
+                Cancel
+              </button>
+              <button type="submit" id="btnApplyPayment" class="btn btn-aurelia">
+                Apply Payment
+              </button>
+            </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Printable Invoice Modal -->
+    <div class="modal fade" id="invoiceModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header no-print" style="background: var(--bg-canvas)">
+            <div>
+              <h2 class="modal-title font-display fs-5 fw-semibold">
+                Tax Invoice &amp; Booking Receipt
+              </h2>
+              <p id="invHeaderRef" class="small text-secondary mb-0"></p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" id="btnPrintInvoice" class="btn btn-aurelia btn-sm">
+                <i class="bi bi-printer me-1"></i> Print Receipt
+              </button>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+          </div>
+          <div class="modal-body p-4 p-md-5" id="invoiceBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade no-print" id="deleteModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title font-display fs-5 fw-semibold" id="deleteModalTitle">
+              Delete Reservation?
+            </h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p id="deleteModalMessage" class="small text-secondary mb-0"></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-aurelia-outline" data-bs-dismiss="modal">
+              Keep Booking
+            </button>
+            <button type="button" id="btnConfirmDelete" class="btn btn-danger">
+              Confirm Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REST API Specification Modal -->
+    <div class="modal fade no-print" id="apiDocsModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <h2 class="modal-title font-display fs-5 fw-semibold">
+                Spring Boot REST API Specification
+              </h2>
+              <p class="small text-secondary mb-0">
+                4-Layer Spring Boot Controller / Service / JPA Repository / MySQL Schema
+              </p>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="table-responsive border rounded-3 mb-3">
+              <table class="table table-sm mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th>Method</th>
+                    <th>Path</th>
+                    <th>Status</th>
+                    <th>Behavior</th>
+                  </tr>
+                </thead>
+                <tbody class="font-mono-tabular" style="font-size: 0.78rem">
+                  <tr>
+                    <td class="fw-semibold text-success">POST</td>
+                    <td>/api/v1/hall-bookings</td>
+                    <td>201 / 400 / 409</td>
+                    <td class="font-sans">Create booking with future-date, capacity (&gt;50), rent (&gt;0) &amp; conflict check</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-semibold text-success">GET</td>
+                    <td>/api/v1/hall-bookings</td>
+                    <td>200</td>
+                    <td class="font-sans">List all marriage hall reservations</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-semibold text-success">GET</td>
+                    <td>/api/v1/hall-bookings/{id}</td>
+                    <td>200 / 404</td>
+                    <td class="font-sans">Fetch single reservation by BookingID</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-semibold text-success">PUT</td>
+                    <td>/api/v1/hall-bookings/{id}</td>
+                    <td>200 / 400 / 404 / 409</td>
+                    <td class="font-sans">Update reservation with validation &amp; slot conflict guard</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-semibold text-success">DELETE</td>
+                    <td>/api/v1/hall-bookings/{id}</td>
+                    <td>204 / 404</td>
+                    <td class="font-sans">Delete reservation (handles 204 No Content safely)</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-semibold text-success">GET</td>
+                    <td>/api/v1/hall-bookings/reports/dates?start=&amp;end=</td>
+                    <td>200 / 400</td>
+                    <td class="font-sans">Spring Data JPA findByEventDateBetween</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-semibold text-success">GET</td>
+                    <td>/api/v1/hall-bookings/reports/capacity?minCapacity=</td>
+                    <td>200 / 400</td>
+                    <td class="font-sans">Spring Data JPA findByHallCapacityGreaterThanEqual</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-semibold text-success">GET</td>
+                    <td>/api/v1/hall-bookings/reports/status?status=</td>
+                    <td>200 / 400</td>
+                    <td class="font-sans">Spring Data JPA findByBookingStatusIgnoreCase</td>
+                  </tr>
+                  <tr>
+                    <td class="fw-semibold text-success">PATCH</td>
+                    <td>/api/v1/hall-bookings/{id}/payment</td>
+                    <td>200 / 400 / 404</td>
+                    <td class="font-sans">Record partial/final installment payment</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="/js/app.js"></script>
+  </body>
+</html>
