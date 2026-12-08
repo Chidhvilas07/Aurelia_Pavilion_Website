@@ -2,7 +2,7 @@
 
 Full-stack **Marriage Hall Booking Management System** built strictly to the mini-project specification:
 
-- **Frontend**: Semantic **HTML5**, **Bootstrap 5.3** (CSS/JS), and **Vanilla JavaScript (`fetch()` + `URLSearchParams`)** inside `src/main/resources/static/` (`index.html`, `css/style.css`, `js/app.js`, `images/*`)
+- **Frontend**: Semantic **HTML5**, **Bootstrap 5.3** (CSS/JS), and **Vanilla JavaScript (`fetch()` + `URLSearchParams`)** inside `src/main/resources/static/` (`index.html`, `css/style.css`, `js/aurelia-app.js`, `images/*`)
 - **Backend**: **Java 17 + Spring Boot 3.4** 4-layer REST architecture:
   1. **Presentation Layer (`@RestController`, `@RestControllerAdvice`)**: `MarriageHallController`, `HallController`, `GlobalExceptionHandler`
   2. **Business Logic Layer (`@Service`)**: `MarriageHallService`, `MarriageHallServiceImpl`
@@ -48,7 +48,7 @@ Full-stack **Marriage Hall Booking Management System** built strictly to the min
 │       └── static/
 │           ├── index.html
 │           ├── css/style.css
-│           ├── js/app.js
+│           ├── js/aurelia-app.js
 │           └── images/
 ```
 

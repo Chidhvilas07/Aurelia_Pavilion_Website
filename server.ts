@@ -336,8 +336,19 @@ async function startServer() {
   // --- Serve HTML5 + Bootstrap 5 + Vanilla JS Static Frontend ---
   const springStaticDir = path.resolve(process.cwd(), 'src/main/resources/static');
   if (fs.existsSync(springStaticDir)) {
-    app.use(express.static(springStaticDir));
+    app.use(
+      express.static(springStaticDir, {
+        etag: false,
+        lastModified: false,
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.html') || filePath.endsWith('.js') || filePath.endsWith('.css')) {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
       res.sendFile(path.join(springStaticDir, 'index.html'));
     });
   } else if (process.env.NODE_ENV !== 'production') {
