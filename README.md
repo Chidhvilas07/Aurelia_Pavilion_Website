@@ -7,18 +7,67 @@ Full-stack **Marriage Hall Booking Management System** built strictly to the min
   1. **Presentation Layer (`@RestController`, `@RestControllerAdvice`)**: `MarriageHallController`, `HallController`, `GlobalExceptionHandler`
   2. **Business Logic Layer (`@Service`)**: `MarriageHallService`, `MarriageHallServiceImpl`
   3. **Persistence Layer (`@Repository` / `@Entity`)**: `MarriageHallRepository extends JpaRepository<MarriageHallBooking, Integer>`, `HallRepository`, `MarriageHallBooking`, `Hall`
-  4. **Database Layer (MySQL)**: `MarriageHallBookings` & `Halls` tables via `schema.sql` and Spring Data JPA
+  4. **Database Layer (MySQL)**: `marriage_hall_bookings` & `halls` tables via `schema.sql` and Spring Data JPA
+
+---
+
+## Live Deployment
+
+- **Railway Production URL**: [https://aureliapavilionwebsite-production.up.railway.app](https://aureliapavilionwebsite-production.up.railway.app)
+
+### Deploying on Railway
+1. Connect your GitHub repository to a Railway service (uses the included `Dockerfile` for Java 17 + Maven builds, or `package.json` with Node `>=22.12.0`).
+2. Attach a **Railway MySQL** database service and link `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, and `MYSQLPASSWORD` (or set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`). `application.properties` automatically binds `PORT` and Railway's MySQL variables.
+3. On startup, `LegacySchemaRepairPostProcessor` and `DataInitializer` automatically verify the schema and seed the 4 heritage pavilions and sample reservations if empty.
+
+---
+
+## Results & Application Screenshots
+
+### 1. Landing Hero & Instant Slot Availability Checker
+Check venue, target date, and session slot (`FULL_DAY`, `MORNING`, `EVENING`) in real time before opening a reservation.
+
+![Hero and Instant Slot Availability Checker](docs/screenshots/01-hero-and-availability-check.png)
+
+### 2. Curated Pavilions Catalog
+Four seeded banquet halls (`Royal Darbar Grand Ballroom`, `Emerald Courtyard Lawn`, `Pearl Glass Conservatory`, `Saffron Sky Terrace`) stored in the database with capacities, base tariffs, bridal suites, and parking bays.
+
+![Curated Pavilions Catalog](docs/screenshots/02-curated-pavilions.png)
+
+### 3. Interactive Monthly Availability Matrix
+Live calendar showing locked `CONFIRMED` and `PENDING` slots across halls, with one-click booking on open future dates.
+
+![Monthly Availability Matrix](docs/screenshots/03-monthly-availability-calendar.png)
+
+### 4. Reservations & Report Console (KPIs, SQL Reports, & Audit Ledger)
+Live financial KPIs, `URLSearchParams`-powered report triggers (`/reports/dates`, `/reports/capacity`, `/reports/status`), status filter tabs, search, CSV export, and CRUD actions.
+
+![Reservations Ledger and Report Console](docs/screenshots/04-reservations-ledger-reports.png)
+
+### 5. Reservation Form with Input Validations & Live GST Tariff Engine
+Enforces strict client & server validations (customer name cannot start with spaces/`&` or contain dots/numbers/special characters other than `&`; 10-digit mobile number only; strictly future event date; capacity `> 50`; slot conflict guard) with live 18% GST calculation.
+
+![New Pavilion Reservation Modal and Live Tariff Estimator](docs/screenshots/05-booking-modal-validation.png)
+
+### 6. Printable Tax Invoice & Booking Receipt
+Itemized GST receipt displaying venue rental, per-guest catering, decor package, advance received, and remaining balance due.
+
+![Printable Tax Invoice and Booking Receipt](docs/screenshots/06-tax-invoice-receipt.png)
 
 ---
 
 ## Project Structure
 
 ```text
+├── Dockerfile
 ├── pom.xml
+├── docs/screenshots/
 ├── src/main/
 │   ├── java/com/aurelia/hallbooking/
 │   │   ├── MarriageHallApplication.java
-│   │   ├── config/DataInitializer.java
+│   │   ├── config/
+│   │   │   ├── DataInitializer.java
+│   │   │   └── LegacySchemaRepairPostProcessor.java
 │   │   ├── controller/
 │   │   │   ├── HallController.java
 │   │   │   └── MarriageHallController.java
@@ -90,6 +139,6 @@ Full-stack **Marriage Hall Booking Management System** built strictly to the min
 | Venue Catalog | `GET` | `/api/v1/halls` | — | `200` |
 
 ## Implemented Validations & Business Rules
-- **Client & Server Validation**: Enforces non-blank `customerName` and `hallName`, valid phone/email format, strictly future `eventDate`, `hallCapacity > 50` (and within venue cap), `expectedGuests >= 20` (`<= hallCapacity`), `rentAmount > 0`, and `advancePaid` within `[0, totalAmount]`.
+- **Client & Server Validation**: Enforces customer name rules (starts with a letter, no leading spaces or `&`, no dots, no numbers, no special characters except `&`), strictly 10-digit mobile number, valid email format, strictly future `eventDate`, `hallCapacity > 50` (and within venue cap), `expectedGuests >= 20` (`<= hallCapacity`), `rentAmount > 0`, and `advancePaid` within `[0, totalAmount]`.
 - **Double-Booking Conflict Prevention**: Validates active reservations on the same hall and date for overlapping time slots (`FULL_DAY`, `MORNING`, `EVENING`) and returns HTTP `409 Conflict` with conflict details.
 - **Pricing & GST Engine**: Automatically computes catering cost (`expectedGuests × perGuestRate`), decor tier cost, 18% GST, total payable, and remaining balance due.
