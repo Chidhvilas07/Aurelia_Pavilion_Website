@@ -292,15 +292,22 @@ public class MarriageHallServiceImpl implements MarriageHallService {
     private void validateAndPopulate(MarriageHallBooking entity, HallBookingDTO dto, boolean allowPastForCancelled) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
 
-        String customerName = dto.getCustomerName() != null ? dto.getCustomerName().trim() : "";
-        if (customerName.length() < 2 || customerName.length() > 100) {
+        String rawCustomerName = dto.getCustomerName() != null ? dto.getCustomerName() : "";
+        String customerName = rawCustomerName.trim();
+        if (customerName.isEmpty()) {
+            fieldErrors.put("customerName", "Customer name is required.");
+        } else if (Character.isWhitespace(rawCustomerName.charAt(0))) {
+            fieldErrors.put("customerName", "Customer name cannot start with a space.");
+        } else if (customerName.startsWith("&")) {
+            fieldErrors.put("customerName", "Customer name cannot start with '&'.");
+        } else if (customerName.length() < 2 || customerName.length() > 100) {
             fieldErrors.put("customerName", "Customer name must be between 2 and 100 characters.");
         } else if (customerName.contains(".")) {
             fieldErrors.put("customerName", "Customer name cannot contain dots (.).");
         } else if (customerName.chars().anyMatch(Character::isDigit)) {
             fieldErrors.put("customerName", "Customer name cannot contain numbers.");
         } else if (!isValidNameCharacters(customerName)) {
-            fieldErrors.put("customerName", "Customer name contains invalid characters.");
+            fieldErrors.put("customerName", "Only letters, spaces, and '&' (not at start) are allowed.");
         }
 
         String customerPhone = dto.getCustomerPhone() != null ? dto.getCustomerPhone().trim() : "";
@@ -426,7 +433,7 @@ public class MarriageHallServiceImpl implements MarriageHallService {
 
     private boolean isValidNameCharacters(String name) {
         return name.codePoints().allMatch(cp ->
-                Character.isLetter(cp) || cp == ' ' || cp == ',' || cp == '\'' || cp == '&' || cp == '-'
+                Character.isLetter(cp) || cp == ' ' || cp == '&'
         );
     }
 

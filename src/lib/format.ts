@@ -76,17 +76,22 @@ export function validateBookingClient(
 ): Record<string, string> {
   const errors: Record<string, string> = {};
 
-  const name = values.customerName.trim();
+  const rawName = values.customerName;
+  const name = rawName.trim();
   if (!name) {
     errors.customerName = 'Customer name is required.';
+  } else if (/^\s/.test(rawName)) {
+    errors.customerName = 'Customer name cannot start with a space.';
+  } else if (name.startsWith('&')) {
+    errors.customerName = "Customer name cannot start with '&'.";
   } else if (name.length < 2 || name.length > 100) {
     errors.customerName = 'Name must be between 2 and 100 characters.';
   } else if (name.includes('.')) {
     errors.customerName = 'Customer name cannot contain dots (.).';
   } else if (/\d/.test(name)) {
     errors.customerName = 'Customer name cannot contain numbers.';
-  } else if (!/^[\p{L} ,'&-]+$/u.test(name)) {
-    errors.customerName = 'Contains unsupported special characters.';
+  } else if (!/^\p{L}[\p{L} &]*$/u.test(name)) {
+    errors.customerName = "Only letters, spaces, and '&' (not at start) are allowed.";
   }
 
   const phone = values.customerPhone.trim();

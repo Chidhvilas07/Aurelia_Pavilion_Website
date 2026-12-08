@@ -728,7 +728,8 @@
 
   function validateBookingFormClient() {
     const errors = {};
-    const customerName = document.getElementById('fCustomerName').value.trim();
+    const rawCustomerName = document.getElementById('fCustomerName').value;
+    const customerName = rawCustomerName.trim();
     const customerPhone = document.getElementById('fCustomerPhone').value.trim();
     const customerEmail = document.getElementById('fCustomerEmail').value.trim();
     const hallName = document.getElementById('fHallName').value.trim();
@@ -743,14 +744,16 @@
 
     if (!customerName) {
       errors.customerName = 'Customer name is required.';
+    } else if (/^\s/.test(rawCustomerName)) {
+      errors.customerName = 'Customer name cannot start with a space.';
+    } else if (customerName.startsWith('&')) {
+      errors.customerName = "Customer name cannot start with '&'.";
     } else if (customerName.length < 2 || customerName.length > 100) {
       errors.customerName = 'Customer name must be between 2 and 100 characters.';
-    } else if (customerName.includes('.')) {
-      errors.customerName = 'Customer name cannot contain dots (.).';
     } else if (/\d/.test(customerName)) {
       errors.customerName = 'Customer name cannot contain numbers.';
-    } else if (!/^[\p{L} ,'&-]+$/u.test(customerName)) {
-      errors.customerName = 'Customer name contains invalid characters.';
+    } else if (!/^\p{L}[\p{L} &]*$/u.test(customerName)) {
+      errors.customerName = "Only letters, spaces, and '&' (not at start) are allowed.";
     }
 
     if (!customerPhone) {
@@ -1164,17 +1167,21 @@
     );
 
     document.getElementById('fCustomerName').addEventListener('input', (e) => {
-      const val = e.target.value.trim();
+      const raw = e.target.value;
       const errEl = document.getElementById('errCustomerName');
-      if (val.includes('.')) {
+      const cleaned = raw.replace(/[^\p{L} &]/gu, '').replace(/^[\s&]+/, '');
+      if (cleaned !== raw) {
+        e.target.value = cleaned;
         e.target.classList.add('is-invalid');
-        errEl.textContent = 'Customer name cannot contain dots (.).';
-      } else if (/\d/.test(val)) {
-        e.target.classList.add('is-invalid');
-        errEl.textContent = 'Customer name cannot contain numbers.';
-      } else if (val && !/^[\p{L} ,'&-]+$/u.test(val)) {
-        e.target.classList.add('is-invalid');
-        errEl.textContent = 'Customer name contains invalid characters.';
+        if (/^\s/.test(raw)) {
+          errEl.textContent = 'Customer name cannot start with a space.';
+        } else if (raw.startsWith('&')) {
+          errEl.textContent = "Customer name cannot start with '&'.";
+        } else if (/\d/.test(raw)) {
+          errEl.textContent = 'Customer name cannot contain numbers.';
+        } else {
+          errEl.textContent = "Only letters, spaces, and '&' (not at start) are allowed.";
+        }
       } else {
         e.target.classList.remove('is-invalid');
         errEl.textContent = '';

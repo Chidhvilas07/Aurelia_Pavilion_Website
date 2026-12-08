@@ -88,17 +88,22 @@ export function validateBookingPayload(
   const body = raw as Record<string, unknown>;
   const fieldErrors: Record<string, string> = {};
 
-  const customerName = typeof body.customerName === 'string' ? body.customerName.trim() : '';
+  const rawCustomerName = typeof body.customerName === 'string' ? body.customerName : '';
+  const customerName = rawCustomerName.trim();
   if (!customerName) {
     fieldErrors.customerName = 'Customer name is required.';
+  } else if (/^\s/.test(rawCustomerName)) {
+    fieldErrors.customerName = 'Customer name cannot start with a space.';
+  } else if (customerName.startsWith('&')) {
+    fieldErrors.customerName = "Customer name cannot start with '&'.";
   } else if (customerName.length < 2 || customerName.length > 100) {
     fieldErrors.customerName = 'Customer name must be between 2 and 100 characters.';
   } else if (customerName.includes('.')) {
     fieldErrors.customerName = 'Customer name cannot contain dots (.).';
   } else if (/\d/.test(customerName)) {
     fieldErrors.customerName = 'Customer name cannot contain numbers.';
-  } else if (!/^[\p{L} ,'&-]+$/u.test(customerName)) {
-    fieldErrors.customerName = 'Customer name contains invalid characters.';
+  } else if (!/^\p{L}[\p{L} &]*$/u.test(customerName)) {
+    fieldErrors.customerName = "Only letters, spaces, and '&' (not at start) are allowed.";
   }
 
   const customerPhoneRaw = typeof body.customerPhone === 'string' ? body.customerPhone.trim() : '';

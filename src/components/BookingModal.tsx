@@ -352,7 +352,15 @@ export function BookingModal({
                     <input
                       type="text"
                       value={values.customerName}
-                      onChange={(e) => setValues({ ...values, customerName: e.target.value })}
+                      maxLength={100}
+                      onChange={(e) =>
+                        setValues({
+                          ...values,
+                          customerName: e.target.value
+                            .replace(/[^\p{L} &]/gu, '')
+                            .replace(/^[\s&]+/, ''),
+                        })
+                      }
                       placeholder="e.g., Aarav & Meera Deshmukh"
                       className={`${inputBase} ${
                         fieldErrors.customerName ? 'border-[#DC2626]' : 'border-[#D8D3C8]'
